@@ -66,6 +66,10 @@ def parse_args(argv):
     subparser.add_argument(
         '--name', help='give a name to the workspace, if not given, the name will be inferred by the directory name')
 
+    subparser = subparsers.add_parser('remove', help='unregister a workspace without deleting its files')
+    subparser.set_defaults(func='remove')
+    subparser.add_argument('name')
+
     subparser = subparsers.add_parser('list', help='list all saved workspaces')
     subparser.set_defaults(func='list_workspaces')
 
@@ -114,7 +118,7 @@ def parse_args(argv):
 
 
 def main():
-    from . import (create, switch, save, list_workspaces, locate, name)
+    from . import (create, switch, save, remove, list_workspaces, locate, name)
 
     func, args = parse_args(sys.argv[1:])
     # execute the function given in 'func'
@@ -122,6 +126,7 @@ def main():
         'create': create,
         'switch': switch,
         'save': save,
+        'remove': remove,
         'list_workspaces': list_workspaces,
         'locate': locate,
         'name': name,

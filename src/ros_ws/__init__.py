@@ -1,4 +1,4 @@
-from .workspace import create, switch, save, list_workspaces, locate, name
+from .workspace import create, switch, save, remove, list_workspaces, locate, name
 
 __version__ = '0.5.0'
 __url__ = 'https://github.com/Rayman/ros-get'
@@ -6,6 +6,6 @@ __author__ = 'Ramon Wijnands'
 __email__ = 'rayman747@hotmail.com'
 
 __all__ = [
-    'create', 'switch', 'save', 'list_workspaces', 'locate',
+    'create', 'switch', 'save', 'remove', 'list_workspaces', 'locate',
     'name'
 ]

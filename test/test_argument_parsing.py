@@ -31,3 +31,10 @@ def test_parse_ws_create():
     assert func == 'create'
     assert args.extend_path == '/opt/ros/kinetic'
     assert len(vars(args)) == 4
+
+
+def test_parse_ws_remove():
+    func, args = parse_args(['remove', 'jazzy'])
+    assert func == 'remove'
+    assert args.name == 'jazzy'
+    assert not args.verbose

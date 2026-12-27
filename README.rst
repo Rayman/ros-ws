@@ -68,7 +68,7 @@ Usage
 
 .. code-block:: text
 
-   ws [-h] [-v] [--version] {create,switch,save,list,locate,name} ...
+   ws [-h] [-v] [--version] {create,switch,save,remove,list,locate,name} ...
 
 create
 ~~~~~~
@@ -119,6 +119,18 @@ Example:
 .. code-block:: bash
 
    ws save ~/ros2_workspace
+
+remove
+~~~~~~
+
+Unregister a workspace by name. Its directory and files are left untouched.
+You can also remove a registration after moving or deleting its directory.
+Removing the active workspace leaves no workspace selected. Use ``ws switch``
+to select another one.
+
+.. code-block:: bash
+
+   ws remove ros2_workspace
 
 list
 ~~~~
