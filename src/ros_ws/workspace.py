@@ -6,7 +6,7 @@ import subprocess
 import xdg
 from colorlog.escape_codes import escape_codes as _escape_codes
 
-from .utils import mkdir_p, symlink_force, __name__ as utilsname
+from .utils import symlink_force, __name__ as utilsname
 
 logger = logging.getLogger(__name__)
 
@@ -47,7 +47,7 @@ def switch(name, verbose):
     :param name: Name of the workspace to switch to.
     :param verbose: Unused.
     """
-    mkdir_p(ws_dir)
+    os.makedirs(ws_dir, exist_ok=True)
     dir = os.path.join(ws_dir, name)
     if not os.path.isdir(dir):
         logger.error('workspace does not exists: %s', name)
@@ -78,7 +78,7 @@ def save(dir, name, verbose):
         return 1
 
     # save the result
-    mkdir_p(ws_dir)
+    os.makedirs(ws_dir, exist_ok=True)
     symlink_force(abs_dir, os.path.join(ws_dir, name))
     logger.info("saved the workspace as '%s'", name)
 
@@ -120,7 +120,7 @@ def list_workspaces(verbose):
     except OSError:
         active = None
 
-    mkdir_p(ws_dir)
+    os.makedirs(ws_dir, exist_ok=True)
     for link_name in os.listdir(ws_dir):
         try:
             source = os.readlink(os.path.join(ws_dir, link_name))
