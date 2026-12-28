@@ -116,3 +116,10 @@ def test_switch_does_not_log_symlink(empty_config_home, caplog):
     assert not switch('jazzy', verbose=False)
 
     assert not caplog.records
+
+
+def test_create_returns_save_error(empty_config_home, monkeypatch):
+    monkeypatch.setattr(ros_ws.workspace, 'create_workspace_with_colcon', lambda extend_path, dir: 0)
+    monkeypatch.setattr(ros_ws.workspace, 'save', lambda dir, name, verbose: 1)
+
+    assert ros_ws.workspace.create('/opt/ros/jazzy', str(empty_config_home), 'jazzy', verbose=False) == 1
