@@ -38,7 +38,7 @@ def create(extend_path, dir, name, verbose):
     if result:
         return result
 
-    save(dir, name, verbose)
+    return save(dir, name, verbose)
 
 
 def switch(name, verbose):
