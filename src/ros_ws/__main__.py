@@ -70,8 +70,13 @@ def parse_args(argv):
     subparser.set_defaults(func='remove')
     subparser.add_argument('name')
 
+    subparser = subparsers.add_parser('cleanup', help='unregister all workspaces with missing paths')
+    subparser.set_defaults(func='cleanup')
+
     subparser = subparsers.add_parser('list', help='list all saved workspaces')
     subparser.set_defaults(func='list_workspaces')
+    subparser.add_argument('--cleanup', dest='clean', action='store_true',
+                           help='unregister missing workspaces before listing')
 
     subparser = subparsers.add_parser('locate', help='prints the path to the current workspace')
     subparser.set_defaults(func='locate')
@@ -118,7 +123,7 @@ def parse_args(argv):
 
 
 def main():
-    from . import (create, switch, save, remove, list_workspaces, locate, name)
+    from . import (create, switch, save, remove, cleanup, list_workspaces, locate, name)
 
     func, args = parse_args(sys.argv[1:])
     # execute the function given in 'func'
@@ -127,6 +132,7 @@ def main():
         'switch': switch,
         'save': save,
         'remove': remove,
+        'cleanup': cleanup,
         'list_workspaces': list_workspaces,
         'locate': locate,
         'name': name,

@@ -110,11 +110,43 @@ def remove(name, verbose):
         return 1
 
 
-def list_workspaces(verbose):
+def cleanup(verbose):
+    """Unregister workspaces whose symlinks point to missing paths."""
+    try:
+        with os.scandir(ws_dir) as entries:
+            links = [entry for entry in entries if entry.is_symlink()]
+    except FileNotFoundError:
+        return
+    except OSError as e:
+        logger.error('could not list workspaces: %s', e)
+        return 1
+
+    failed = False
+    for link in links:
+        try:
+            # Follow the registration, but distinguish missing paths from access errors.
+            link.stat()
+        except (FileNotFoundError, NotADirectoryError):
+            if remove(link.name, verbose):
+                failed = True
+            else:
+                logger.info("unregistered missing workspace '%s'", link.name)
+        except OSError as e:
+            logger.error('could not check %s: %s', link.name, e)
+            failed = True
+
+    if failed:
+        return 1
+
+
+def list_workspaces(verbose, clean=False):
     """List the available workspaces.
 
-    :param verbose: Unused.
+    :param clean: Unregister missing workspaces before listing.
     """
+    if clean and cleanup(verbose):
+        return 1
+
     try:
         active = os.path.relpath(os.readlink(ws_file), 'workspaces')
     except OSError:
@@ -122,15 +154,16 @@ def list_workspaces(verbose):
 
     os.makedirs(ws_dir, exist_ok=True)
     for link_name in os.listdir(ws_dir):
+        link = os.path.join(ws_dir, link_name)
         try:
-            source = os.readlink(os.path.join(ws_dir, link_name))
+            source = os.readlink(link)
         except OSError as e:
             logger.error('%s => %s', link_name, repr(e))
         else:
             s = f'- {_cyan}{link_name}{_reset} => {_cyan}{source}{_reset}'
             if link_name == active:
                 s += f' ({_yellow}active{_reset})'
-            if not os.path.isdir(source):
+            if not os.path.isdir(link):
                 s += f' {_red}No such directory{_reset}'
             print(s)
 

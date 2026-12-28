@@ -18,6 +18,19 @@ def test_parse_ws_list():
     func, args = parse_args(['list'])
     assert func == 'list_workspaces'
     assert not args.verbose
+    assert not args.clean
+
+
+def test_parse_ws_list_cleanup():
+    func, args = parse_args(['list', '--cleanup'])
+    assert func == 'list_workspaces'
+    assert args.clean
+
+
+def test_parse_ws_cleanup():
+    func, args = parse_args(['cleanup'])
+    assert func == 'cleanup'
+    assert not args.verbose
 
 
 def test_parse_ws_list_verbose():

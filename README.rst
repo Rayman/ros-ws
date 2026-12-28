@@ -68,7 +68,7 @@ Usage
 
 .. code-block:: text
 
-   ws [-h] [-v] [--version] {create,switch,save,remove,list,locate,name} ...
+   ws [-h] [-v] [--version] {create,switch,save,remove,cleanup,list,locate,name} ...
 
 create
 ~~~~~~
@@ -132,16 +132,29 @@ to select another one.
 
    ws remove ros2_workspace
 
+cleanup
+~~~~~~~
+
+Unregister all workspaces whose paths no longer exist. This removes only
+the registration links and clears the active selection if its registration
+was removed. Workspace files are left untouched. Run ``ws list`` first to
+check for temporarily unavailable workspaces, such as unmounted drives.
+
+.. code-block:: bash
+
+   ws cleanup
+
 list
 ~~~~
 
 List all registered workspaces. The currently active workspace is marked
 with ``(active)``. Workspaces whose directory no longer exists are
-highlighted in red.
+highlighted in red. Use ``--cleanup`` to run ``ws cleanup`` before listing.
+By default, listing leaves all registrations in place.
 
 .. code-block:: bash
 
-   ws list [-h]
+   ws list [-h] [--cleanup]
 
 Example output:
 

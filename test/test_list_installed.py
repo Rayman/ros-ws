@@ -5,7 +5,7 @@ import os
 import pytest
 import ros_ws.workspace
 import xdg
-from ros_ws import create, list_workspaces, locate, name, remove, save, switch
+from ros_ws import cleanup, create, list_workspaces, locate, name, remove, save, switch
 
 
 @pytest.fixture()
@@ -106,6 +106,57 @@ def test_remove_rejects_paths_and_regular_files(empty_config_home):
 
     assert os.path.islink(ros_ws.workspace.ws_file)
     assert regular.read() == 'keep me'
+
+
+def test_cleanup_without_registrations(empty_config_home):
+    assert not cleanup(verbose=False)
+    assert not empty_config_home.listdir()
+
+
+def test_cleanup_missing_workspaces(empty_config_home):
+    moved = empty_config_home.mkdir('project')
+    moved.join('notes').write('keep me')
+    save(str(moved), 'first', verbose=False)
+    save(str(moved), 'alias', verbose=False)
+    save(str(empty_config_home.mkdir('other')), 'other', verbose=False)
+    new_path = empty_config_home.join('moved')
+    moved.rename(new_path)
+
+    assert not cleanup(verbose=False)
+    assert not os.path.lexists(ros_ws.workspace.ws_file)
+    assert os.listdir(ros_ws.workspace.ws_dir) == ['other']
+    assert new_path.join('notes').read() == 'keep me'
+    assert not cleanup(verbose=False)
+
+
+def test_list_cleanup_is_opt_in(empty_config_home, capsys):
+    save(str(empty_config_home.mkdir('active')), 'current', verbose=False)
+    links = empty_config_home.join('ros-ws', 'workspaces')
+    os.symlink('missing', str(links.join('stale')))
+    os.symlink('current', str(links.join('relative')))
+
+    list_workspaces(verbose=False)
+    assert 'stale' in capsys.readouterr().out
+    assert os.path.islink(str(links.join('stale')))
+
+    assert not list_workspaces(verbose=False, clean=True)
+    output = capsys.readouterr().out
+    assert 'current' in output and 'relative' in output
+    assert 'stale' not in output and 'No such directory' not in output
+    assert os.path.samefile(ros_ws.workspace.ws_file, str(empty_config_home.join('active')))
+
+
+def test_cleanup_keeps_unrelated_entries_and_reports_errors(empty_config_home):
+    links = empty_config_home.ensure('ros-ws', 'workspaces', dir=True)
+    links.join('notes').write('keep me')
+    links.mkdir('folder')
+    os.symlink('notes', str(links.join('file-link')))
+    os.symlink('loop', str(links.join('loop')))
+    os.symlink('missing', str(links.join('stale')))
+
+    assert cleanup(verbose=False) == 1
+    assert sorted(os.listdir(str(links))) == ['file-link', 'folder', 'loop', 'notes']
+    assert links.join('notes').read() == 'keep me'
 
 
 def test_switch_does_not_log_symlink(empty_config_home, caplog):
