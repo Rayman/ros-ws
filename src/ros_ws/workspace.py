@@ -87,6 +87,29 @@ def save(dir, name, verbose):
         switch(name, verbose)
 
 
+def remove(name, verbose):
+    """Unregister a workspace without deleting its directory or files."""
+    if not name or name in ('.', '..') or name != os.path.basename(name):
+        logger.error('name not valid: %s', name)
+        return 1
+
+    link = os.path.join(ws_dir, name)
+    if not os.path.islink(link):
+        logger.error('workspace not registered: %s', name)
+        return 1
+
+    try:
+        if os.path.islink(ws_file):
+            # Compare names before following links: two names can point to the same directory.
+            active = os.path.join(config_dir, os.readlink(ws_file))
+            if os.path.abspath(active) == os.path.abspath(link):
+                os.unlink(ws_file)
+        os.unlink(link)
+    except OSError as e:
+        logger.error('could not unregister %s: %s', name, e)
+        return 1
+
+
 def list_workspaces(verbose):
     """List the available workspaces.
 
