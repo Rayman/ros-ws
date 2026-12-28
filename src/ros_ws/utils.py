@@ -5,16 +5,6 @@ import os
 logger = logging.getLogger(__name__)
 
 
-def mkdir_p(path):
-    try:
-        os.makedirs(path)
-    except OSError as e:
-        if e.errno == errno.EEXIST and os.path.isdir(path):
-            pass
-        else:
-            raise
-
-
 def symlink_force(source, link_name):
     logging.info("symlink '%s' => '%s'", source, link_name)
     try:

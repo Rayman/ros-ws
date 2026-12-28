@@ -11,7 +11,7 @@ def test_parse_no_command(capsys):
 
     captured = capsys.readouterr()
     assert captured.out == ''
-    assert 'the following arguments are required' in captured.err or 'too few arguments' in captured.err
+    assert 'the following arguments are required' in captured.err
 
 
 def test_parse_ws_list():
