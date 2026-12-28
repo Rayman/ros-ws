@@ -4,11 +4,6 @@ _WS_DIR=$(ws locate 2> /dev/null)
 # if ws doesn't exist, don't do anything
 test "$?" -ne 0 && return 0
 
-# prefer install space, fallback to devel space
-if [ -d "$_WS_DIR/install" ]; then
-    source "$_WS_DIR/install/setup.bash"
-else
-    source "$_WS_DIR/devel/setup.bash"
-fi
+source "$_WS_DIR/install/setup.bash"
 export ROS_ETC_DIR=/etc/ros
 export ROS_HOME=$_WS_DIR/home
