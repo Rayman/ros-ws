@@ -1,4 +1,5 @@
 import importlib
+import logging
 import os
 
 import pytest
@@ -105,3 +106,13 @@ def test_remove_rejects_paths_and_regular_files(empty_config_home):
 
     assert os.path.islink(ros_ws.workspace.ws_file)
     assert regular.read() == 'keep me'
+
+
+def test_switch_does_not_log_symlink(empty_config_home, caplog):
+    save(str(empty_config_home.mkdir('project')), 'jazzy', verbose=False)
+    caplog.set_level(logging.INFO)
+    caplog.clear()
+
+    assert not switch('jazzy', verbose=False)
+
+    assert not caplog.records
