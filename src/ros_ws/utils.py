@@ -6,7 +6,7 @@ logger = logging.getLogger(__name__)
 
 
 def symlink_force(source, link_name):
-    logging.info("symlink '%s' => '%s'", source, link_name)
+    logger.info("symlink '%s' => '%s'", source, link_name)
     try:
         os.symlink(source, link_name)
     except OSError as e:
