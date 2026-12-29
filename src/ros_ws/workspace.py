@@ -139,14 +139,11 @@ def cleanup(verbose):
         return 1
 
 
-def list_workspaces(verbose, clean=False):
+def list_workspaces(verbose):
     """List the available workspaces.
 
-    :param clean: Unregister missing workspaces before listing.
+    :param verbose: Unused.
     """
-    if clean and cleanup(verbose):
-        return 1
-
     try:
         active = os.path.relpath(os.readlink(ws_file), 'workspaces')
     except OSError:

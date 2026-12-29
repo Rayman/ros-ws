@@ -75,8 +75,6 @@ def parse_args(argv):
 
     subparser = subparsers.add_parser('list', help='list all saved workspaces')
     subparser.set_defaults(func='list_workspaces')
-    subparser.add_argument('--cleanup', dest='clean', action='store_true',
-                           help='unregister missing workspaces before listing')
 
     subparser = subparsers.add_parser('locate', help='prints the path to the current workspace')
     subparser.set_defaults(func='locate')

@@ -149,12 +149,11 @@ list
 
 List all registered workspaces. The currently active workspace is marked
 with ``(active)``. Workspaces whose directory no longer exists are
-highlighted in red. Use ``--cleanup`` to run ``ws cleanup`` before listing.
-By default, listing leaves all registrations in place.
+highlighted in red. Use ``ws cleanup`` to unregister them.
 
 .. code-block:: bash
 
-   ws list [-h] [--cleanup]
+   ws list [-h]
 
 Example output:
 

@@ -129,7 +129,7 @@ def test_cleanup_missing_workspaces(empty_config_home):
     assert not cleanup(verbose=False)
 
 
-def test_list_cleanup_is_opt_in(empty_config_home, capsys):
+def test_list_keeps_missing_workspaces(empty_config_home, capsys):
     save(str(empty_config_home.mkdir('active')), 'current', verbose=False)
     links = empty_config_home.join('ros-ws', 'workspaces')
     os.symlink('missing', str(links.join('stale')))
@@ -139,7 +139,8 @@ def test_list_cleanup_is_opt_in(empty_config_home, capsys):
     assert 'stale' in capsys.readouterr().out
     assert os.path.islink(str(links.join('stale')))
 
-    assert not list_workspaces(verbose=False, clean=True)
+    assert not cleanup(verbose=False)
+    list_workspaces(verbose=False)
     output = capsys.readouterr().out
     assert 'current' in output and 'relative' in output
     assert 'stale' not in output and 'No such directory' not in output
