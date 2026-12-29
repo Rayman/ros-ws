@@ -129,22 +129,32 @@ def test_cleanup_missing_workspaces(empty_config_home):
     assert not cleanup(verbose=False)
 
 
-def test_list_keeps_missing_workspaces(empty_config_home, capsys):
+def test_cleanup_keeps_valid_workspaces(empty_config_home):
+    active = empty_config_home.mkdir('active')
+    save(str(active), 'current', verbose=False)
+    links = empty_config_home.join('ros-ws', 'workspaces')
+    os.symlink('missing', str(links.join('stale')))
+    os.symlink('current', str(links.join('relative')))
+
+    assert not cleanup(verbose=False)
+
+    assert sorted(os.listdir(str(links))) == ['current', 'relative']
+    assert os.path.samefile(ros_ws.workspace.ws_file, str(active))
+
+
+def test_list_marks_missing_workspaces(empty_config_home, capsys):
     save(str(empty_config_home.mkdir('active')), 'current', verbose=False)
     links = empty_config_home.join('ros-ws', 'workspaces')
     os.symlink('missing', str(links.join('stale')))
     os.symlink('current', str(links.join('relative')))
 
     list_workspaces(verbose=False)
-    assert 'stale' in capsys.readouterr().out
-    assert os.path.islink(str(links.join('stale')))
 
-    assert not cleanup(verbose=False)
-    list_workspaces(verbose=False)
-    output = capsys.readouterr().out
-    assert 'current' in output and 'relative' in output
-    assert 'stale' not in output and 'No such directory' not in output
-    assert os.path.samefile(ros_ws.workspace.ws_file, str(empty_config_home.join('active')))
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3
+    assert any('relative' in line for line in lines)
+    missing = [line for line in lines if 'No such directory' in line]
+    assert len(missing) == 1 and 'stale' in missing[0]
 
 
 def test_cleanup_keeps_unrelated_entries_and_reports_errors(empty_config_home):
