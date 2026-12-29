@@ -110,7 +110,7 @@ def remove(name, verbose):
         return 1
 
 
-def cleanup(verbose):
+def autoremove(verbose):
     """Unregister workspaces whose symlinks point to missing paths."""
     try:
         with os.scandir(ws_dir) as entries:

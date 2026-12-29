@@ -20,9 +20,9 @@ def test_parse_ws_list():
     assert not args.verbose
 
 
-def test_parse_ws_cleanup():
-    func, args = parse_args(['cleanup'])
-    assert func == 'cleanup'
+def test_parse_ws_autoremove():
+    func, args = parse_args(['autoremove'])
+    assert func == 'autoremove'
     assert not args.verbose
 
 
