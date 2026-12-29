@@ -20,6 +20,12 @@ def test_parse_ws_list():
     assert not args.verbose
 
 
+def test_parse_ws_autoremove():
+    func, args = parse_args(['autoremove'])
+    assert func == 'autoremove'
+    assert not args.verbose
+
+
 def test_parse_ws_list_verbose():
     func, args = parse_args(['--verbose', 'list'])
     assert func == 'list_workspaces'
